@@ -1,0 +1,399 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>咖必圖書館・館藏查詢</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#F7F2EA;--brown:#7A4E2D;--ink:#23271D;--soft:#5E5A50;--line:#E6DCCD;--card:#FFFDF9;--in:#4F7A3E;--in-bg:#E7F0DF;--out:#9A5B22;--out-bg:#F6E7D6;--x:#7D7D7D;--x-bg:#EEEBE5;--err:#B3412E}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;font-size:16px;line-height:1.7}
+.wrap{max-width:860px;margin:0 auto;padding:18px 16px 28px}
+h1{font-size:26px;margin:0 0 2px;color:var(--brown);letter-spacing:.04em}
+h2{font-size:20px;margin:0 0 10px;color:var(--brown)}
+h3{font-size:17px;margin:18px 0 8px}
+p{margin:0 0 10px}
+.lead{color:var(--soft);margin:0 0 12px}
+.stats{font-size:14px;color:var(--soft)}
+.stats b{color:var(--ink)}
+.tabs{display:flex;gap:8px;margin:16px 0 14px;border-bottom:1px solid var(--line)}
+.tab{appearance:none;border:0;background:none;font:inherit;font-size:16px;padding:10px 14px;color:var(--soft);border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer;min-height:44px}
+.tab[aria-selected="true"]{color:var(--brown);border-bottom-color:var(--brown);font-weight:700}
+.tab:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #C9A67F;outline-offset:2px}
+/* 找書 */
+.search{display:flex;gap:8px;margin-bottom:10px}
+.search input{flex:1;min-width:0}
+input[type=text],input[type=tel],input[type=email],input[type=search],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #D8CBB7;border-radius:10px;padding:10px 12px;min-height:46px}
+textarea{min-height:84px;resize:vertical}
+.filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--soft);margin:4px 0 12px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--brown)}
+.count{font-size:14px;color:var(--soft);margin:0 0 8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.linkbtn{appearance:none;border:0;background:none;color:var(--brown);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;padding:0}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.book{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:start}
+.book .t{font-weight:700;font-size:17px;line-height:1.5;word-break:break-word}
+.book .who{grid-column:1/-1;font-size:14.5px;color:var(--soft)}
+.book .meta{grid-column:1/-1;font-size:13.5px;color:var(--soft);display:flex;gap:6px 12px;flex-wrap:wrap}
+.book .meta button{appearance:none;border:0;background:none;padding:0;font:inherit;color:var(--brown);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.badge{font-size:13.5px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap}
+.badge.i{color:var(--in);background:var(--in-bg)}
+.badge.o{color:var(--out);background:var(--out-bg)}
+.badge.x{color:var(--x);background:var(--x-bg)}
+mark{background:#F3E2B9;color:inherit;border-radius:3px;padding:0 1px}
+.more{display:block;margin:14px auto 0}
+.empty,.state{text-align:center;color:var(--soft);padding:28px 10px}
+.note{font-size:14px;color:var(--soft);background:#fff;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-top:16px}
+/* 按鈕 */
+.btn{appearance:none;border:0;border-radius:999px;background:var(--brown);color:#fff;font:inherit;font-size:16px;font-weight:700;padding:11px 24px;min-height:46px;cursor:pointer}
+.btn:disabled{opacity:.55;cursor:wait}
+.btn.ghost{background:#fff;color:var(--brown);border:1.5px solid var(--brown)}
+/* 申請 */
+.notice{background:#FFF7EA;border:1px solid #E8D2B0;border-left:5px solid var(--brown);border-radius:10px;padding:12px 14px;margin:0 0 16px}
+.notice b{color:var(--brown)}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff;border-radius:10px;overflow:hidden}
+.tbl th,.tbl td{border:1px solid var(--line);padding:8px 6px;text-align:center;vertical-align:middle;white-space:nowrap}
+.tbl tr.wrap td{white-space:normal;min-width:5.5em}
+.tbl thead th{background:#EFE5D6;color:var(--brown)}
+.tbl tbody th{background:#FAF5EE;text-align:left;font-weight:600;white-space:nowrap}
+.tblwrap{overflow-x:auto;margin-bottom:6px}
+.rules{margin:0 0 6px;padding-left:20px}
+.rules li{margin-bottom:4px}
+.small{font-size:14px;color:var(--soft)}
+form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 14px;margin-top:18px}
+.field{margin-bottom:14px}
+.field>label,.field>.lbl{display:block;font-weight:700;margin-bottom:6px}
+.req{color:var(--err);font-weight:400;font-size:13.5px;margin-left:4px}
+.opt{color:var(--soft);font-weight:400;font-size:13.5px;margin-left:4px}
+.hint{font-size:13.5px;color:var(--soft);margin-top:4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.radios{display:flex;gap:8px;flex-wrap:wrap}
+.radios label{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #D8CBB7;border-radius:10px;padding:8px 12px;min-height:44px;cursor:pointer}
+.radios input{accent-color:var(--brown);width:18px;height:18px}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:15px}
+.agree input{width:20px;height:20px;margin-top:3px;accent-color:var(--brown);flex:none}
+.privacy{font-size:13.5px;color:var(--soft);background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:6px 0 10px}
+.ferr{color:var(--err);font-size:14px;margin-top:4px;display:none}
+.field.bad .ferr{display:block}
+.field.bad input,.field.bad select{border-color:var(--err)}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.done{text-align:center;padding:26px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:18px}
+.done h3{color:var(--brown);font-size:20px;margin-top:0}
+.formerr{color:var(--err);margin:10px 0 0;display:none}
+[hidden]{display:none!important}
+@media (min-width:640px){.filters{grid-template-columns:1fr 1fr auto}.filters .chk{margin:0}.wrap{padding:24px 24px 32px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <header>
+    <h1>咖必圖書館</h1>
+    <p class="lead">咖必冊店的繪本圖書館。查查想看的書在不在館，或申請成為圖書館會員，到店就能借回家。</p>
+    <p class="stats" id="stats" aria-live="polite">館藏讀取中…</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="咖必圖書館">
+    <button class="tab" role="tab" id="t-find" aria-controls="p-find" aria-selected="true" data-tab="find">找書</button>
+    <button class="tab" role="tab" id="t-apply" aria-controls="p-apply" aria-selected="false" data-tab="apply" tabindex="-1">申請成為會員</button>
+  </div>
+
+  <!-- 找書 -->
+  <section id="p-find" role="tabpanel" aria-labelledby="t-find">
+    <div class="search">
+      <label for="q" class="trap">搜尋書名、作者或繪者</label>
+      <input type="search" id="q" placeholder="搜尋書名、作者、繪者、譯者" autocomplete="off" enterkeyhint="search">
+    </div>
+    <div class="filters">
+      <label class="trap" for="fp">出版社</label>
+      <select id="fp"><option value="">全部出版社</option></select>
+      <label class="trap" for="fs">系列</label>
+      <select id="fs"><option value="">全部系列</option></select>
+      <label class="chk"><input type="checkbox" id="fin">只看在館的書</label>
+    </div>
+    <div class="count"><span id="count" aria-live="polite"></span><button class="linkbtn" id="reset" hidden>清除條件</button></div>
+    <div id="state" class="state">館藏讀取中，請稍候…</div>
+    <ul class="list" id="list" aria-label="搜尋結果"></ul>
+    <button class="btn ghost more" id="more" hidden>再看更多</button>
+    <p class="note">借書請到咖必冊店櫃檯辦理。「在館」是目前書架上有這本書；「借出中」的書還回來後就能借。書況每 10 分鐘更新一次，實際以店內為準。</p>
+  </section>
+
+  <!-- 申請會員 -->
+  <section id="p-apply" role="tabpanel" aria-labelledby="t-apply" hidden>
+    <div class="notice"><b>線上只受理申請，不收任何費用。</b>送出後請攜帶證件到咖必冊店完成入會，會費與押金於店內繳交。</div>
+
+    <h2>會員資格與權利</h2>
+    <div class="tblwrap">
+    <table class="tbl">
+      <thead><tr><th scope="col"></th><th scope="col">小書苗</th><th scope="col">書迷</th><th scope="col">特別</th></tr></thead>
+      <tbody>
+        <tr class="wrap"><th scope="row">資格</th><td>任何人</td><td>任何人，多付會費就能升級</td><td>低收入戶證明、重大傷病卡，或店員向老闆申請核准</td></tr>
+        <tr><th scope="row">會費／年</th><td>1,200 元</td><td>1,800 元</td><td>600 元</td></tr>
+        <tr><th scope="row">押金</th><td>500 元</td><td>500 元</td><td>500 元<br><span class="small">可申請抵免</span></td></tr>
+        <tr><th scope="row">贈送儲值金<br><span class="small">不設期限</span></th><td>600 元</td><td>900 元</td><td>300 元</td></tr>
+        <tr><th scope="row">咖啡券</th><td>1 張</td><td>2 張</td><td>—</td></tr>
+        <tr><th scope="row">店內消費</th><td>9 折</td><td>9 折</td><td>9 折</td></tr>
+        <tr><th scope="row">同一天最多借</th><td>5 本</td><td>10 本</td><td>5 本</td></tr>
+        <tr><th scope="row">手上最多</th><td>10 本</td><td>15 本</td><td>5 本</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="small">低收入戶、重大傷病家庭的小朋友，請到店洽詢「特別會員」（不開放線上申請）。</p>
+
+    <h3>借閱規則</h3>
+    <ul class="rules">
+      <li>會員效期 12 個月，每年續約一次。</li>
+      <li>一個家庭用一位家長的帳號，算一位會員。</li>
+      <li>借期 28 天，每本可以續借 1 次，再延長 28 天。</li>
+      <li>會員過期或還沒繳押金，不能借書。</li>
+      <li>逾期不罰款，但有書逾期沒還，就不能借新書。</li>
+      <li>書遺失或損壞，照定價賠償。</li>
+      <li>書都還清後，可以退回押金。</li>
+    </ul>
+
+    <form id="form" novalidate>
+      <h2>申請成為圖書館會員</h2>
+      <p class="small">標示「必填」的欄位都要填。送出後我們會用電話或 Email 和你聯絡。</p>
+      <div class="trap" aria-hidden="true"><label>網站<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+      <div class="field" data-f="name"><label for="f-name">姓名<span class="req">必填</span></label>
+        <input type="text" id="f-name" name="name" maxlength="30" autocomplete="name"><p class="ferr">請填寫姓名。</p></div>
+
+      <div class="field" data-f="phone"><label for="f-phone">手機<span class="req">必填</span></label>
+        <input type="tel" id="f-phone" name="phone" maxlength="12" inputmode="numeric" autocomplete="tel" placeholder="0912345678"><p class="ferr">請填 09 開頭的 10 碼手機號碼。</p></div>
+
+      <div class="field" data-f="level"><span class="lbl" id="l-level">申請等級<span class="req">必填</span></span>
+        <div class="radios" id="levels" role="radiogroup" aria-labelledby="l-level"></div><p class="ferr">請選擇申請等級。</p></div>
+
+      <div class="field" data-f="city"><span class="lbl">居住地<span class="req">必填</span></span>
+        <div class="row2">
+          <div><label class="trap" for="f-city">縣市</label><select id="f-city" name="city"><option value="">選擇縣市</option></select></div>
+          <div><label class="trap" for="f-dist">鄉鎮市區</label><select id="f-dist" name="dist" disabled><option value="">選擇鄉鎮市區</option></select></div>
+        </div><p class="ferr">請選擇縣市和鄉鎮市區。</p></div>
+
+      <div class="field" data-f="source"><label for="f-source">從哪裡知道咖必冊店？<span class="req">必填</span></label>
+        <select id="f-source" name="source">
+          <option value="">請選擇</option>
+          <option>Facebook</option><option>Instagram</option><option>LINE</option><option>親友介紹</option><option>路過看到</option>
+          <option>講座或活動</option><option>學校或圖書館</option><option>官網</option><option value="其他">其他（請說明）</option>
+        </select>
+        <input type="text" id="f-source2" maxlength="30" placeholder="請說明" style="margin-top:8px" hidden aria-label="其他來源說明">
+        <p class="ferr">請選擇從哪裡知道咖必冊店。</p></div>
+
+      <div class="field" data-f="email"><label for="f-email">Email<span class="opt">選填</span></label>
+        <input type="email" id="f-email" name="email" maxlength="80" autocomplete="email"><p class="ferr">Email 格式不正確。</p></div>
+
+      <div class="field"><label for="f-kids">小朋友姓名或年齡層<span class="opt">選填</span></label>
+        <input type="text" id="f-kids" name="kids" maxlength="60" placeholder="例：大寶 6 歲、小寶 3 歲"></div>
+
+      <div class="field" data-f="qdmEmail"><label for="f-qdm">官網會員 Email<span class="opt">選填</span></label>
+        <input type="email" id="f-qdm" name="qdmEmail" maxlength="80"><p class="hint">如果你已經是咖必冊店官網會員，填註冊用的 Email，方便我們對照。</p><p class="ferr">Email 格式不正確。</p></div>
+
+      <div class="field"><label for="f-note">備註<span class="opt">選填</span></label>
+        <textarea id="f-note" name="note" maxlength="300" placeholder="想借的書、方便聯絡的時間…"></textarea></div>
+
+      <div class="field" data-f="agree">
+        <p class="privacy"><b>個人資料蒐集與使用聲明</b><br>咖必冊店蒐集你填寫的姓名、手機、Email、居住地等資料，只用於咖必圖書館會員申請、入會聯絡與借閱服務，不會提供給第三方，也不會用於其他用途。你可以隨時到店或來信要求查詢、更正或刪除你的資料。</p>
+        <label class="agree"><input type="checkbox" id="f-agree" name="agree">我已閱讀並同意以上個人資料蒐集與使用聲明<span class="req">必勾</span></label>
+        <p class="ferr">請勾選同意個人資料蒐集與使用聲明。</p></div>
+
+      <button class="btn" type="submit" id="send">送出申請</button>
+      <p class="formerr" id="formerr" role="alert"></p>
+    </form>
+
+    <div class="done" id="done" hidden tabindex="-1">
+      <h3>已收到你的申請，謝謝！</h3>
+      <p>請攜帶證件到咖必冊店完成入會，會費與押金於店內繳交。</p>
+      <p class="small">我們也會盡快用電話或 Email 和你聯絡。</p>
+      <button class="btn ghost" id="go-find">先去找書</button>
+    </div>
+  </section>
+</div>
+
+<script>
+/* =========================================================
+   咖必圖書館 館藏查詢＋會員申請
+   資料來源：Apps Script「咖必圖書館 館藏查詢 API」（只讀館藏、只寫申請）
+   ========================================================= */
+const API="https://script.google.com/macros/s/AKfycbzPNmALSKDd96QTrWpvuj8FaIqc6bggBPecWZFMCAwhQmHrV-fAyWNjMY-Q2Jenzjkr/exec";
+const PAGE=30;
+const P=new URLSearchParams(location.search);
+const EMBED=window.self!==window.top;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---- 和官網（QDM 外框）溝通 ---- */
+function post(m){if(EMBED)try{parent.postMessage(m,"*")}catch(e){}}
+let lastH=0;
+function reportHeight(){const h=Math.ceil(document.getElementById("wrap").getBoundingClientRect().height)+8;if(Math.abs(h-lastH)>2){lastH=h;post({type:"kb-height",h})}}
+if("ResizeObserver"in window)new ResizeObserver(reportHeight).observe(document.getElementById("wrap"));
+window.addEventListener("load",reportHeight);
+const track=(name,params)=>post({type:"kb-event",name,params:params||{}});
+let routeTimer;
+function syncRoute(){clearTimeout(routeTimer);routeTimer=setTimeout(()=>{const o={};if(tab==="apply")o.tab="apply";else{const q=$("#q").value.trim();if(q)o.q=q}post({type:"kb-route",...o})},400)}
+
+/* ---- 分頁 ---- */
+let tab="find";
+function showTab(t,focus){
+  tab=t;
+  document.querySelectorAll(".tab").forEach(b=>{const on=b.dataset.tab===t;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;if(on&&focus)b.focus()});
+  $("#p-find").hidden=t!=="find";$("#p-apply").hidden=t!=="apply";
+  post({type:"kb-top"});syncRoute();reportHeight();
+}
+document.querySelectorAll(".tab").forEach(b=>{
+  b.onclick=()=>{showTab(b.dataset.tab);track("tab",{tab:b.dataset.tab})};
+  b.onkeydown=e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();showTab(tab==="find"?"apply":"find",true)}};
+});
+
+/* ---- 館藏 ---- */
+let DATA=null,ROWS=[],shown=PAGE;
+const norm=s=>String(s||"").normalize("NFKC").toLowerCase().replace(/臺/g,"台").replace(/[\s．‧・·.,，、:：;；!！?？()（）\[\]【】「」『』《》<>〈〉\-－—_~～'"“”‘’/／]/g,"");
+function load(){
+  $("#state").textContent="館藏讀取中，請稍候…";$("#state").hidden=false;
+  fetch(API,{cache:"no-store"}).then(r=>r.json()).then(d=>{
+    if(!d||!d.ok)throw new Error(d&&d.error||"讀取失敗");
+    DATA=d;
+    ROWS=d.books.map(b=>({id:b[0],t:b[1],a:b[2],il:b[3],tr:b[4],p:b[5]>=0?d.pubs[b[5]]:"",s:b[6]>=0?d.series[b[6]]:"",st:b[7]}));
+    ROWS.forEach(r=>r.key=norm([r.t,r.a,r.il,r.tr,r.s,r.id].join("|")));
+    const inN=ROWS.filter(r=>r.st==="i").length;
+    $("#stats").innerHTML=`館藏 <b>${ROWS.length}</b> 本・目前在館 <b>${inN}</b> 本<span class="small">（${esc(d.updated)} 更新）</span>`;
+    fillSelect("#fp",d.pubs,ROWS.map(r=>r.p));fillSelect("#fs",d.series,ROWS.map(r=>r.s));
+    fillLevels(d.levels||[]);
+    $("#state").hidden=true;render();
+  }).catch(e=>{
+    $("#stats").textContent="館藏暫時讀不到";
+    $("#state").innerHTML=`館藏資料暫時讀不到，請稍後再試。<br><button class="btn ghost" style="margin-top:10px" onclick="load()">重新讀取</button>`;
+    fillLevels(["小書苗","書迷"]);reportHeight();
+  });
+}
+function fillSelect(sel,names,vals){
+  const cnt={};vals.forEach(v=>{if(v)cnt[v]=(cnt[v]||0)+1});
+  const list=names.filter(n=>cnt[n]).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,"zh-Hant"));
+  const el=$(sel);el.innerHTML=el.options[0].outerHTML+list.map(n=>`<option value="${esc(n)}">${esc(n)}（${cnt[n]}）</option>`).join("");
+}
+function hl(s,q){
+  if(!q)return esc(s);
+  // 只標原字串中完整出現的關鍵字
+  const i=String(s).toLowerCase().indexOf(q.toLowerCase());
+  return i<0?esc(s):esc(s.slice(0,i))+"<mark>"+esc(s.slice(i,i+q.length))+"</mark>"+esc(s.slice(i+q.length));
+}
+function who(r,q){
+  const out=[];
+  if(r.a&&r.a===r.il)out.push("文・圖："+hl(r.a,q));
+  else{if(r.a)out.push("文："+hl(r.a,q));if(r.il)out.push("圖："+hl(r.il,q))}
+  if(r.tr&&r.tr!==r.p)out.push("譯："+hl(r.tr,q));
+  return out.join("　");
+}
+const STL={i:"在館",o:"借出中",x:"暫不外借"};
+function render(keepCount){
+  if(!DATA)return;
+  const raw=$("#q").value.trim(),q=norm(raw),pub=$("#fp").value,ser=$("#fs").value,onlyIn=$("#fin").checked;
+  const terms=raw.split(/\s+/).map(norm).filter(Boolean);
+  let res=ROWS.filter(r=>(!pub||r.p===pub)&&(!ser||r.s===ser)&&(!onlyIn||r.st==="i")&&terms.every(t=>r.key.includes(t)));
+  if(terms.length){const sc=r=>norm(r.t).startsWith(terms[0])?0:norm(r.t).includes(terms[0])?1:2;res=res.map(r=>[sc(r),r]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}
+  if(!keepCount)shown=PAGE;
+  const any=raw||pub||ser||onlyIn;
+  $("#reset").hidden=!any;
+  $("#count").textContent=any?`找到 ${res.length} 本`:`全部 ${res.length} 本`;
+  const hq=raw.split(/\s+/)[0]||"";
+  $("#list").innerHTML=res.slice(0,shown).map(r=>`<li class="book">
+    <span class="t">${hl(r.t,hq)}</span><span class="badge ${r.st}">${STL[r.st]||""}</span>
+    ${who(r,hq)?`<span class="who">${who(r,hq)}</span>`:""}
+    <span class="meta">${r.p?`<button type="button" data-pub="${esc(r.p)}" aria-label="只看${esc(r.p)}的書">${esc(r.p)}</button>`:""}${r.s?`<button type="button" data-ser="${esc(r.s)}" aria-label="只看「${esc(r.s)}」系列">系列：${esc(r.s)}</button>`:""}<span>${esc(r.id)}</span></span></li>`).join("");
+  $("#state").hidden=res.length>0;
+  if(!res.length)$("#state").innerHTML=`沒有找到符合的書。<br><span class="small">試試換個關鍵字，或少打幾個字；也可以到店裡問問店員。</span>`;
+  const left=res.length-shown;
+  $("#more").hidden=left<=0;$("#more").textContent=`再看 ${Math.min(PAGE,left)} 本（還有 ${left} 本）`;
+  reportHeight();
+}
+let st;
+$("#q").addEventListener("input",()=>{clearTimeout(st);st=setTimeout(()=>{render();syncRoute()},200)});
+$("#q").addEventListener("change",()=>{const v=$("#q").value.trim();if(v)track("search",{keyword_len:v.length})});
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();$("#q").blur()}});
+["#fp","#fs","#fin"].forEach(s=>$(s).addEventListener("change",()=>render()));
+$("#more").onclick=()=>{shown+=PAGE;render(true)};
+$("#reset").onclick=()=>{$("#q").value="";$("#fp").value="";$("#fs").value="";$("#fin").checked=false;render();syncRoute()};
+$("#list").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.pub){$("#fp").value=b.dataset.pub;$("#q").value=""}
+  if(b.dataset.ser){$("#fs").value=b.dataset.ser;$("#q").value=""}
+  render();syncRoute();post({type:"kb-top"});window.scrollTo(0,0)});
+
+/* ---- 申請表 ---- */
+const AREAS={
+"屏東縣":"屏東市 潮州鎮 東港鎮 恆春鎮 萬丹鄉 長治鄉 麟洛鄉 九如鄉 里港鄉 鹽埔鄉 高樹鄉 萬巒鄉 內埔鄉 竹田鄉 新埤鄉 枋寮鄉 新園鄉 崁頂鄉 林邊鄉 南州鄉 佳冬鄉 琉球鄉 車城鄉 滿州鄉 枋山鄉 三地門鄉 霧臺鄉 瑪家鄉 泰武鄉 來義鄉 春日鄉 獅子鄉 牡丹鄉",
+"高雄市":"新興區 前金區 苓雅區 鹽埕區 鼓山區 旗津區 前鎮區 三民區 楠梓區 小港區 左營區 仁武區 大社區 岡山區 路竹區 阿蓮區 田寮區 燕巢區 橋頭區 梓官區 彌陀區 永安區 湖內區 鳳山區 大寮區 林園區 鳥松區 大樹區 旗山區 美濃區 六龜區 內門區 杉林區 甲仙區 桃源區 那瑪夏區 茂林區 茄萣區",
+"基隆市":"仁愛區 信義區 中正區 中山區 安樂區 暖暖區 七堵區",
+"臺北市":"中正區 大同區 中山區 松山區 大安區 萬華區 信義區 士林區 北投區 內湖區 南港區 文山區",
+"新北市":"板橋區 三重區 中和區 永和區 新莊區 新店區 樹林區 鶯歌區 三峽區 淡水區 汐止區 瑞芳區 土城區 蘆洲區 五股區 泰山區 林口區 深坑區 石碇區 坪林區 三芝區 石門區 八里區 平溪區 雙溪區 貢寮區 金山區 萬里區 烏來區",
+"桃園市":"桃園區 中壢區 平鎮區 八德區 楊梅區 蘆竹區 大溪區 龍潭區 龜山區 大園區 觀音區 新屋區 復興區",
+"新竹市":"東區 北區 香山區",
+"新竹縣":"竹北市 竹東鎮 新埔鎮 關西鎮 湖口鄉 新豐鄉 峨眉鄉 寶山鄉 北埔鄉 芎林鄉 橫山鄉 尖石鄉 五峰鄉",
+"苗栗縣":"苗栗市 頭份市 竹南鎮 後龍鎮 通霄鎮 苑裡鎮 卓蘭鎮 造橋鄉 西湖鄉 頭屋鄉 公館鄉 銅鑼鄉 三義鄉 大湖鄉 獅潭鄉 三灣鄉 南庄鄉 泰安鄉",
+"臺中市":"中區 東區 南區 西區 北區 北屯區 西屯區 南屯區 太平區 大里區 霧峰區 烏日區 豐原區 后里區 石岡區 東勢區 和平區 新社區 潭子區 大雅區 神岡區 大肚區 沙鹿區 龍井區 梧棲區 清水區 大甲區 外埔區 大安區",
+"彰化縣":"彰化市 員林市 鹿港鎮 和美鎮 北斗鎮 溪湖鎮 田中鎮 二林鎮 線西鄉 伸港鄉 福興鄉 秀水鄉 花壇鄉 芬園鄉 大村鄉 埔鹽鄉 埔心鄉 永靖鄉 社頭鄉 二水鄉 田尾鄉 埤頭鄉 芳苑鄉 大城鄉 竹塘鄉 溪州鄉",
+"南投縣":"南投市 埔里鎮 草屯鎮 竹山鎮 集集鎮 名間鄉 鹿谷鄉 中寮鄉 魚池鄉 國姓鄉 水里鄉 信義鄉 仁愛鄉",
+"雲林縣":"斗六市 斗南鎮 虎尾鎮 西螺鎮 土庫鎮 北港鎮 古坑鄉 大埤鄉 莿桐鄉 林內鄉 二崙鄉 崙背鄉 麥寮鄉 東勢鄉 褒忠鄉 臺西鄉 元長鄉 四湖鄉 口湖鄉 水林鄉",
+"嘉義市":"東區 西區",
+"嘉義縣":"太保市 朴子市 布袋鎮 大林鎮 民雄鄉 溪口鄉 新港鄉 六腳鄉 東石鄉 義竹鄉 鹿草鄉 水上鄉 中埔鄉 竹崎鄉 梅山鄉 番路鄉 大埔鄉 阿里山鄉",
+"臺南市":"中西區 東區 南區 北區 安平區 安南區 永康區 歸仁區 新化區 左鎮區 玉井區 楠西區 南化區 仁德區 關廟區 龍崎區 官田區 麻豆區 佳里區 西港區 七股區 將軍區 學甲區 北門區 新營區 後壁區 白河區 東山區 六甲區 下營區 柳營區 鹽水區 善化區 大內區 山上區 新市區 安定區",
+"宜蘭縣":"宜蘭市 羅東鎮 蘇澳鎮 頭城鎮 礁溪鄉 壯圍鄉 員山鄉 冬山鄉 五結鄉 三星鄉 大同鄉 南澳鄉",
+"花蓮縣":"花蓮市 鳳林鎮 玉里鎮 新城鄉 吉安鄉 壽豐鄉 光復鄉 豐濱鄉 瑞穗鄉 富里鄉 秀林鄉 萬榮鄉 卓溪鄉",
+"臺東縣":"臺東市 成功鎮 關山鎮 卑南鄉 鹿野鄉 池上鄉 東河鄉 長濱鄉 太麻里鄉 大武鄉 綠島鄉 海端鄉 延平鄉 金峰鄉 達仁鄉 蘭嶼鄉",
+"澎湖縣":"馬公市 湖西鄉 白沙鄉 西嶼鄉 望安鄉 七美鄉",
+"金門縣":"金城鎮 金湖鎮 金沙鎮 金寧鄉 烈嶼鄉 烏坵鄉",
+"連江縣":"南竿鄉 北竿鄉 莒光鄉 東引鄉",
+"其他":"海外 其他"};
+$("#f-city").innerHTML+=Object.keys(AREAS).map(c=>`<option>${c}</option>`).join("");
+$("#f-city").onchange=()=>{const c=$("#f-city").value,d=$("#f-dist");
+  d.innerHTML='<option value="">選擇鄉鎮市區</option>'+(c?AREAS[c].split(" ").map(x=>`<option>${x}</option>`).join(""):"");d.disabled=!c;clearErr("city")};
+$("#f-dist").onchange=()=>clearErr("city");
+$("#f-source").onchange=()=>{const o=$("#f-source").value==="其他";$("#f-source2").hidden=!o;if(o)$("#f-source2").focus();clearErr("source");reportHeight()};
+function fillLevels(ls){
+  if($("#levels").children.length)return;
+  const list=ls.length?ls:["小書苗","書迷"];
+  $("#levels").innerHTML=list.map((l,i)=>`<label><input type="radio" name="level" value="${esc(l)}"${i===0?" checked":""}>${esc(l)}</label>`).join("");
+}
+const val=id=>$(id).value.trim();
+const emailOk=v=>!v||/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+function setErr(f,on){const el=document.querySelector(`.field[data-f="${f}"]`);if(el)el.classList.toggle("bad",!!on)}
+function clearErr(f){setErr(f,false)}
+document.querySelectorAll("#form input,#form select").forEach(el=>el.addEventListener("input",()=>{const f=el.closest(".field");if(f&&f.dataset.f)clearErr(f.dataset.f)}));
+$("#f-phone").addEventListener("blur",()=>{const v=val("#f-phone").replace(/[\s-]/g,"");if(v)setErr("phone",!/^09\d{8}$/.test(v))});
+$("#f-email").addEventListener("blur",()=>setErr("email",!emailOk(val("#f-email"))));
+$("#f-qdm").addEventListener("blur",()=>setErr("qdmEmail",!emailOk(val("#f-qdm"))));
+
+$("#form").onsubmit=async e=>{
+  e.preventDefault();
+  $("#formerr").style.display="none";
+  const lv=document.querySelector('input[name="level"]:checked');
+  const src=$("#f-source").value==="其他"?("其他："+val("#f-source2")).replace(/：$/,""):$("#f-source").value;
+  const d={name:val("#f-name"),phone:val("#f-phone").replace(/[\s-]/g,""),email:val("#f-email"),level:lv?lv.value:"",
+    city:$("#f-city").value,dist:$("#f-dist").value,source:src,kids:val("#f-kids"),qdmEmail:val("#f-qdm"),note:val("#f-note"),
+    agree:$("#f-agree").checked,website:document.querySelector('input[name="website"]').value};
+  const bad={name:!d.name,phone:!/^09\d{8}$/.test(d.phone),level:!d.level,city:!d.city||!d.dist,source:!$("#f-source").value,
+    email:!emailOk(d.email),qdmEmail:!emailOk(d.qdmEmail),agree:!d.agree};
+  Object.entries(bad).forEach(([k,v])=>setErr(k,v));
+  const first=Object.keys(bad).find(k=>bad[k]);
+  if(first){const f=document.querySelector(`.field[data-f="${first}"]`);const inp=f&&f.querySelector("input,select");if(inp)inp.focus();f&&f.scrollIntoView({block:"center"});reportHeight();return}
+  const btn=$("#send");btn.disabled=true;btn.textContent="送出中…";
+  try{
+    const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(d)});
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.error||"送出失敗，請稍後再試。");
+    $("#form").hidden=true;$("#done").hidden=false;$("#done").focus();
+    track("apply_submit",{level:d.level});post({type:"kb-top"});
+  }catch(err){
+    $("#formerr").textContent=(err&&err.message&&!/fetch|network|JSON/i.test(err.message))?err.message:"網路好像不太順，請稍後再試一次。";
+    $("#formerr").style.display="block";
+  }finally{btn.disabled=false;btn.textContent="送出申請";reportHeight()}
+};
+$("#go-find").onclick=()=>showTab("find");
+
+/* ---- 啟動 ---- */
+if(P.get("q"))$("#q").value=P.get("q");
+if(P.get("tab")==="apply")showTab("apply");
+load();
+</script>
+</body>
+</html>
