@@ -1,6 +1,6 @@
 # 咖必圖書館・館藏查詢
 
-咖必冊店官網「咖必圖書館」頁面（kapi.qdm.tw/pages/books）用的網頁，用 iframe 嵌在 QDM 自訂頁面裡。
+咖必冊店官網「咖必圖書館」頁面（kapi.qdm.tw/pages/library）用的網頁，用 iframe 嵌在 QDM 自訂頁面裡。
 
 - 網址：https://kapi-tshehtiam.github.io/kapi-books/
 - 資料：Google Apps Script「咖必圖書館 館藏查詢 API」（老闆帳號，只讀館藏、只寫「會員申請」分頁）
